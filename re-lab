@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+args=(
+    --ro-bind / /
+    --dev /dev
+    --proc /proc
+    --tmpfs /tmp
+    --tmpfs /var/tmp
+    --tmpfs /run
+    --tmpfs /home
+    --tmpfs /root
+    --unshare-all
+    --die-with-parent
+    --new-session
+    --hostname re-lab
+    --chdir /tmp
+)
+
+if [[ $# -gt 0 ]]; then
+    target="$(realpath -e -- "$1")"
+
+    if [[ ! -f "$target" ]]; then
+        echo "Error: target must be a regular file" >&2
+        exit 1
+    fi
+
+    args+=(--ro-bind "$target" /input)
+fi
+
+exec bwrap "${args[@]}" /bin/bash --noprofile --norc
